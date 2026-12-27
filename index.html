@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <title>شرح Functions في C</title>
-<meta name="claude:search" content="Interactive Arabic lesson on functions in the C language, with key terms kept in English. Students feed values into a function machine, tap the parts of a definition, step through calls, functions that call functions, and variable scope, try math.h and string.h functions with their own input, then answer true or false, output and program-writing questions. Yellow, white and blue page. Also: C functions worksheet, code tracer, strlen strcpy sqrt pow playground.">
+<meta name="claude:search" content="Interactive Arabic lesson on functions in the C language, with key terms kept in English. Students feed values into a function machine, tap the parts of a definition, step through calls, functions that call functions, and variable scope, try math.h and string.h functions with their own input, then answer true or false, output and program-writing questions. Yellow, white and blue page with a light and dark mode button. Also: C functions worksheet, code tracer, strlen strcpy sqrt pow playground.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#14130e);--ink:light-dark(#16140d,#f3f1e8);--mut:light-dark(#57544a,#b9b5a6);--soft:light-dark(#f0f2f5,#23211a);--line:light-dark(#cdd1d8,#4a473b);--blue:light-dark(#1d3fd1,#9db2ff);--bad:light-dark(#c9221c,#ff8f88);--ok:light-dark(#0b7a43,#6fdca0);--on:#ffcf24;--mono:"JetBrains Mono",Consolas,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}html{scroll-padding-top:64px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;overflow-x:clip}
 .band{padding:clamp(32px,5vw,64px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
@@ -15,20 +16,21 @@ p{margin:0 0 14px;max-width:68ch}.k,code{direction:ltr;unicode-bidi:isolate;disp
 .scroll{overflow-x:auto}button,input{font:inherit;color:inherit}
 button{color:var(--ink);min-height:44px;padding:6px 16px;border:2px solid var(--ink);background:var(--bg);border-radius:6px;cursor:pointer;font-weight:500}button[aria-pressed=true],button.go{background:var(--ink);color:var(--bg)}button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.note{border:2px solid var(--line);border-radius:8px;padding:12px 16px;margin:16px 0;max-width:none}
-.yellow{--bg:#fff;--ink:#16140d;--mut:#4c4636;--soft:#fff3c2;--line:#16140d;--blue:#1d3fd1;--bad:#b51a14;--ok:#0b6b3a;background:#ffcf24;color:var(--ink);color-scheme:light}
-.bluef{background:#1d3fd1;color:#fff}.bluef>.in>p .k,.bluef>.in>h3 .k{color:#ffcf24}.bluef .say{color:#fff}.bluef>.in>p code,.bluef .two>div>p code{background:#1531a8;color:#fff}
+.yellow{--mut:light-dark(#4c4636,#cfc7a8);--soft:light-dark(#fff3c2,#3b3212);--line:light-dark(#16140d,#7d6c2a);--bad:light-dark(#b51a14,#ff8f88);--ok:light-dark(#0b6b3a,#6fdca0);background:light-dark(#ffcf24,#292107);color:var(--ink)}.yellow h1,.yellow h2,.yellow .gh{color:light-dark(#16140d,#ffcf24)}
+.bluef{background:light-dark(#1d3fd1,#131c4a);color:#fff}.bluef>.in>p .k,.bluef>.in>h3 .k{color:#ffcf24}.bluef .say{color:#fff}.bluef>.in>p code,.bluef .two>div>p code{background:light-dark(#1531a8,#25327a);color:#fff}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
-<style>nav{position:sticky;top:0;z-index:5;background:#16140d;display:flex;gap:4px;padding:0 max(5vw,16px)}nav a{color:#fff;text-decoration:none;flex:none;padding:11px 12px;font-weight:500;font-size:15px}nav a:hover{color:#ffcf24}
+<script>try{const m=localStorage.getItem('c-functions-mode');if(m)document.documentElement.dataset.mode=m}catch(e){}</script>
+<style>nav{position:sticky;top:0;z-index:5;background:#16140d;display:flex;gap:4px;padding:0 max(5vw,16px)}nav a{color:#fff;text-decoration:none;flex:none;padding:11px 12px;font-weight:500;font-size:15px}nav a:hover{color:#ffcf24}nav button{position:sticky;inset-inline-end:0;margin-inline-start:auto;flex:none;min-height:0;border:0;border-radius:0;background:#16140d;color:#ffcf24;padding:0 14px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;box-shadow:12px 0 12px #16140d}nav button svg{width:20px;height:20px;flex:none}nav button:focus-visible{outline-color:#ffcf24;outline-offset:-4px}
 </style><style>
 .by{font-weight:700;font-size:18px;direction:ltr;text-align:right;margin:0 0 14px}
 .mach{direction:ltr;display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,2.1fr) 44px minmax(0,1fr);align-items:center;margin:20px 0 10px}
-.mach .ar{height:12px;background:#16140d;position:relative}.mach .ar::after{content:"";position:absolute;right:-2px;top:-9px;border:15px solid transparent;border-left:18px solid #16140d;border-right:0}
-.box{background:#fff;border:3px solid #16140d;border-radius:8px;padding:12px}.box label{display:block;font:700 15px var(--mono);margin-bottom:8px}.box small{display:block;font-size:14px;direction:rtl;text-align:right;color:var(--mut)}.box input,.lab input{width:100%;height:46px;border:2px solid var(--ink);border-radius:5px;background:var(--soft);padding:0 10px;direction:ltr;font:700 20px var(--mono)}
-.body{background:#16140d;border-radius:14px;padding:18px 12px 12px;box-shadow:0 10px 0 #b98d00}.body h3{color:#ffcf24;font:700 22px var(--mono);text-align:center;margin:0 0 8px}.body .src{background:#000}.mach output{font:700 clamp(26px,4vw,40px) var(--mono);display:block;text-align:center}
-@media(max-width:700px){.mach{grid-template-columns:minmax(0,1fr);justify-items:stretch}.mach .ar{width:12px;height:26px;margin:0 auto 14px}.mach .ar::after{right:-9px;top:auto;bottom:-14px;border:15px solid transparent;border-top:18px solid #16140d;border-bottom:0}.body{margin-bottom:10px}}
+.mach .ar{--a:light-dark(#16140d,#ffcf24);height:12px;background:var(--a);position:relative}.mach .ar::after{content:"";position:absolute;right:-2px;top:-9px;border:15px solid transparent;border-left:18px solid var(--a);border-right:0}
+.box{background:var(--bg);border:3px solid var(--ink);border-radius:8px;padding:12px}.box label{display:block;font:700 15px var(--mono);margin-bottom:8px}.box small{display:block;font-size:14px;direction:rtl;text-align:right;color:var(--mut)}.box input,.lab input{width:100%;height:46px;border:2px solid var(--ink);border-radius:5px;background:var(--soft);padding:0 10px;direction:ltr;font:700 20px var(--mono)}
+.body{background:#16140d;border-radius:14px;padding:18px 12px 12px;box-shadow:0 10px 0 light-dark(#b98d00,#6b5200)}.body h3{color:#ffcf24;font:700 22px var(--mono);text-align:center;margin:0 0 8px}.body .src{background:#000}.mach output{font:700 clamp(26px,4vw,40px) var(--mono);display:block;text-align:center}
+@media(max-width:700px){.mach{grid-template-columns:minmax(0,1fr);justify-items:stretch}.mach .ar{width:12px;height:26px;margin:0 auto 14px}.mach .ar::after{right:-9px;top:auto;bottom:-14px;border:15px solid transparent;border-top:18px solid var(--a);border-bottom:0}.body{margin-bottom:10px}}
 </style>
-<nav class="scroll" aria-label="أقسام الدرس"><a href="#one">Function</a><a href="#ana">Definition</a><a href="#kinds">Types</a><a href="#calls">Function call</a><a href="#scope">Scope</a><a href="#val">Pass by value</a><a href="#math">math.h</a><a href="#str">string.h</a><a href="#err">أخطاء شائعة</a><a href="#quiz">تدريبات</a></nav>
+<nav class="scroll" aria-label="أقسام الدرس"><a href="#one">Function</a><a href="#ana">Definition</a><a href="#kinds">Types</a><a href="#calls">Function call</a><a href="#scope">Scope</a><a href="#val">Pass by value</a><a href="#math">math.h</a><a href="#str">string.h</a><a href="#err">أخطاء شائعة</a><a href="#quiz">تدريبات</a><button id="mode" type="button"></button></nav>
 <header class="band yellow" id="one"><div class="in">
 <h1>الـ Functions في لغة C</h1>
 <p class="by">Prepared by Ebtihal Abdaljabar</p>
@@ -169,6 +171,12 @@ const fval=()=>{const F=FN[S.fn],v=S.fa[S.fn];const ok=v.every(x=>/^-?\d+$/.test
 const fdraw=()=>{$('ft').innerHTML=FN.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===S.fn}" dir="ltr" style="font-family:var(--mono)">${x.n}</button>`).join('');const F=FN[S.fn];$('fi').innerHTML='<small>Arguments</small>'+F.p.map((p,i)=>`<label for="fa${i}">${p}</label><input id="fa${i}" data-i="${i}" maxlength="4" autocomplete="off" value="${E(S.fa[S.fn][i])}">`).join('');$('fc').innerHTML=src(F.c);fval()};
 $('ft').onclick=e=>{const b=e.target.closest('button');if(b){S.fn=+b.dataset.i;fdraw();$('ft').children[S.fn].focus()}};
 $('fi').oninput=e=>{S.fa[S.fn][+e.target.dataset.i]=num(e.target.value);fval()};fdraw();
+
+/* light and dark mode: follows the device until the reader chooses */
+const root=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)'),dark=()=>(root.dataset.mode||root.dataset.theme||(mq.matches?'dark':'light'))==='dark';
+const mode=()=>{const d=dark();$('mode').innerHTML=(d?'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.500 10.500z"/></svg>')+(d?'فاتح':'داكن');$('mode').setAttribute('aria-label',d?'التبديل إلى الوضع الفاتح':'التبديل إلى الوضع الداكن')};
+$('mode').onclick=()=>{root.dataset.mode=dark()?'light':'dark';try{localStorage.setItem('c-functions-mode',root.dataset.mode)}catch(e){}mode()};
+mq.addEventListener('change',mode);const mo=new MutationObserver(mode);mo.observe(root,{attributes:true,attributeFilter:['data-theme']});mode();
 
 /* anatomy */
 const AN=[['int','Return type','نوع القيمة التي تُرجعها الدالة. إذا لم تُرجع شيئًا نكتب `void`.'],[' '],['add','Function name','اسم نختاره بنفس قواعد أسماء المتغيّرات. اختر فعلًا يصف المهمة مثل `add` أو `printLine`.'],['('],['int a, int b','Parameters','المتغيّرات التي تستقبل القيم. نكتب نوع كل واحد منها على حدة، فلا يصح `int a, b`. وإذا لم توجد مدخلات نكتب `void`.'],[') {\n    '],['int sum = a + b;','Body','التعليمات بين `{` و`}`. المتغيّر `sum` هنا Local، أي لا يُعرف خارج هذه الدالة.'],['\n    '],['return sum;','Return statement','ترسل النتيجة إلى مكان الاستدعاء وتنهي الدالة. يجب أن يناسب نوع القيمة الـ Return type.'],['\n}']];
