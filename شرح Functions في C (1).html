@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>شرح Functions في C</title>
+<meta name="claude:search" content="Interactive Arabic lesson on functions in the C language, with key terms kept in English. Students feed values into a function machine, tap the parts of a definition, step through calls, functions that call functions, and variable scope, try math.h and string.h functions with their own input, then answer true or false, output and program-writing questions. Yellow, white and blue page. Also: C functions worksheet, code tracer, strlen strcpy sqrt pow playground.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14130e);--ink:light-dark(#16140d,#f3f1e8);--mut:light-dark(#57544a,#b9b5a6);--soft:light-dark(#f0f2f5,#23211a);--line:light-dark(#cdd1d8,#4a473b);--blue:light-dark(#1d3fd1,#9db2ff);--bad:light-dark(#c9221c,#ff8f88);--ok:light-dark(#0b7a43,#6fdca0);--on:#ffcf24;--mono:"JetBrains Mono",Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
+h1,h2,h3{font-family:Alexandria,Tahoma,sans-serif;line-height:1.3;margin:0 0 10px;text-wrap:balance}h1{font-size:clamp(32px,6vw,50px);font-weight:800}h2{font-size:clamp(26px,4vw,36px);font-weight:800}h3{font-size:20px;font-weight:700;margin-top:30px}
+p{margin:0 0 14px;max-width:68ch}.k,code{direction:ltr;unicode-bidi:isolate;display:inline-block}.k{font-weight:700;color:var(--blue)}code{font:500 .9em/1.5 var(--mono);font-variant-ligatures:none;background:var(--soft);padding:0 6px;border-radius:4px;max-width:100%;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}button,input{font:inherit;color:inherit}
+button{color:var(--ink);min-height:44px;padding:6px 16px;border:2px solid var(--ink);background:var(--bg);border-radius:6px;cursor:pointer;font-weight:500}button[aria-pressed=true],button.go{background:var(--ink);color:var(--bg)}button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.note{border:2px solid var(--line);border-radius:8px;padding:12px 16px;margin:16px 0;max-width:none}
+.yellow{--bg:#fff;--ink:#16140d;--mut:#4c4636;--soft:#fff3c2;--line:#16140d;--blue:#1d3fd1;--bad:#b51a14;--ok:#0b6b3a;background:#ffcf24;color:var(--ink);color-scheme:light}
+.bluef{background:#1d3fd1;color:#fff}.bluef>.in>p .k,.bluef>.in>h3 .k{color:#ffcf24}.bluef .say{color:#fff}.bluef>.in>p code,.bluef .two>div>p code{background:#1531a8;color:#fff}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>nav{position:sticky;top:0;z-index:5;background:#16140d;display:flex;gap:4px;padding:0 max(5vw,16px)}nav a{color:#fff;text-decoration:none;flex:none;padding:11px 12px;font-weight:500;font-size:15px}nav a:hover{color:#ffcf24}
+</style><style>
+.by{font-weight:700;font-size:18px;direction:ltr;text-align:right;margin:0 0 14px}
+.mach{direction:ltr;display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,2.1fr) 44px minmax(0,1fr);align-items:center;margin:20px 0 10px}
+.mach .ar{height:12px;background:#16140d;position:relative}.mach .ar::after{content:"";position:absolute;right:-2px;top:-9px;border:15px solid transparent;border-left:18px solid #16140d;border-right:0}
+.box{background:#fff;border:3px solid #16140d;border-radius:8px;padding:12px}.box label{display:block;font:700 15px var(--mono);margin-bottom:8px}.box small{display:block;font-size:14px;direction:rtl;text-align:right;color:var(--mut)}.box input,.lab input{width:100%;height:46px;border:2px solid var(--ink);border-radius:5px;background:var(--soft);padding:0 10px;direction:ltr;font:700 20px var(--mono)}
+.body{background:#16140d;border-radius:14px;padding:18px 12px 12px;box-shadow:0 10px 0 #b98d00}.body h3{color:#ffcf24;font:700 22px var(--mono);text-align:center;margin:0 0 8px}.body .src{background:#000}.mach output{font:700 clamp(26px,4vw,40px) var(--mono);display:block;text-align:center}
+@media(max-width:700px){.mach{grid-template-columns:minmax(0,1fr);justify-items:stretch}.mach .ar{width:12px;height:26px;margin:0 auto 14px}.mach .ar::after{right:-9px;top:auto;bottom:-14px;border:15px solid transparent;border-top:18px solid #16140d;border-bottom:0}.body{margin-bottom:10px}}
+</style>
+<nav class="scroll" aria-label="أقسام الدرس"><a href="#one">Function</a><a href="#ana">Definition</a><a href="#kinds">Types</a><a href="#calls">Function call</a><a href="#scope">Scope</a><a href="#val">Pass by value</a><a href="#math">math.h</a><a href="#str">string.h</a><a href="#err">أخطاء شائعة</a><a href="#quiz">تدريبات</a></nav>
+<header class="band yellow" id="one"><div class="in">
+<h1>الـ Functions في لغة C</h1>
+<p class="by">Prepared by Ebtihal Abdaljabar</p>
+<p>الـ <span class="k">Function</span> (دالة) جزء من الكود له اسم ومهمة واحدة. تُدخل إليها قيمًا تسمى <span class="k">Arguments</span>، فتنفّذ عملها وتُرجع نتيجة <span class="k">Return value</span>. اختر دالة وغيّر القيم.</p>
+<div class="tabs" id="ft"></div>
+<div class="mach"><div class="box" id="fi"></div><div class="ar"></div><div class="body"><h3 id="fn"></h3><pre class="src" id="fc"></pre></div><div class="ar"></div><div class="box"><small>النتيجة</small><output id="fo" aria-live="polite"></output></div></div>
+<p class="say" id="fs"></p>
+</div></header>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.src{direction:ltr;text-align:left;margin:0;background:light-dark(#16140d,#000);color:#f3f1e8;border-radius:8px;padding:14px 0;font:500 15px/1.75 var(--mono);font-variant-ligatures:none;overflow-x:auto;tab-size:4}.src>div{width:max-content;min-width:100%}.src span.l{display:block;padding:0 16px;white-space:pre}.src .l.on{background:#5b4a00;box-shadow:inset 4px 0 #ffcf24}.src .kw{color:#9db8ff}.src .st{color:#9fe08c}.src .nu{color:#ffcf24}.src .fn{color:#ffb380}.src .cm{color:#b3af9f}
+.stage{border:2px solid var(--line);border-radius:8px;padding:14px;background:var(--bg);color:var(--ink)}
+.say{min-height:3.6em;margin-top:12px;max-width:none;font-weight:500}
+.ana{font-size:18px;line-height:2.5;white-space:pre;padding:14px 16px}.ana button{font:inherit;line-height:1.5;min-height:38px;padding:2px 8px;border:2px dashed #8d8872;background:none;color:#f3f1e8}.ana button[aria-pressed=true]{background:#ffcf24;color:#16140d;border:2px solid #ffcf24}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:24px}.facts>div{background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:16px 18px}.facts h3{margin-top:0;font-size:18px}.facts p{margin:10px 0 0;font-size:16px}.facts .src{font-size:13.5px}
+</style>
+<section class="band" id="ana"><div class="in">
+<h2>أجزاء الدالة</h2>
+<p>الدالة التي تكتبها بنفسك تسمى <span class="k">User-defined function</span>. اضغط على كل جزء في الكود لتعرف وظيفته.</p>
+<div class="two"><pre class="src ana" id="ac"></pre><div class="stage"><h3 id="ah" style="margin:0 0 6px"></h3><p class="say" id="as" style="margin-top:0" aria-live="polite"></p></div></div>
+<h3>ثلاث خطوات لاستخدام دالة</h3>
+<div class="facts" style="margin-top:12px">
+<div><h3>1. <span class="k">Prototype</span></h3><pre class="src" data-c="int add(int a, int b);"></pre><p>إعلان قبل <code>main</code> ينتهي بفاصلة منقوطة. الـ Compiler يقرأ من الأعلى إلى الأسفل، فيجب أن يعرف شكل الدالة قبل استدعائها. إذا كتبت الدالة كاملة قبل <code>main</code> فلا تحتاج إليه.</p></div>
+<div><h3>2. <span class="k">Definition</span></h3><pre class="src" data-c="int add(int a, int b) {
+    return a + b;
+}"></pre><p>الكود الفعلي للدالة، ويُكتب مرة واحدة خارج أي دالة أخرى. لا توضع فاصلة منقوطة بعد السطر الأول.</p></div>
+<div><h3>3. <span class="k">Call</span></h3><pre class="src" data-c="int s = add(3, 4);
+printf(&quot;%d&quot;, add(s, 10));"></pre><p>الدالة لا تعمل حتى تستدعيها. يمكن تكرار الاستدعاء بقيم مختلفة، وهذه أهم فائدة: تكتب الكود مرة وتستخدمه مرات.</p></div>
+</div>
+<p class="note"><b>الفرق بين <span class="k">Parameter</span> و<span class="k">Argument</span>:</b> الـ Parameter هو المتغيّر المكتوب في تعريف الدالة مثل <code>a</code>، والـ Argument هو القيمة المرسلة عند الاستدعاء مثل <code>3</code>. يجب أن يتطابق العدد والترتيب، وأن يناسب النوع.</p>
+</div></section>
+
+<style>
+.tr .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.tr .bar span{margin-inline-start:auto;font-size:15px}
+.fr{border:2px solid var(--ink);border-radius:8px;padding:10px 12px;margin-bottom:10px;direction:ltr}.fr h4{margin:0 0 6px;font:700 15px var(--mono);text-align:left}.fr.f2{background:var(--soft);border-style:dashed}
+.vs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.vs div{border:2px solid var(--line);border-radius:5px;padding:2px 10px;font:500 15px/1.8 var(--mono);background:var(--bg)}.vs .on{background:#ffcf24;color:#16140d;border-color:var(--ink)}
+.scroll:has(>.mem){direction:ltr}.mem{display:grid;grid-auto-flow:column;width:max-content;margin-left:auto;direction:ltr;gap:0 4px;padding:4px;font-family:var(--mono)}.fr .mem{margin-left:0}
+.c{display:grid;justify-items:center;width:50px;font-family:var(--mono)}.c i{font-style:normal;font-size:14px;font-weight:700;color:var(--blue);line-height:1.7}.c b{width:100%;display:grid;place-items:center;height:44px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font-size:18px;border-radius:4px}.c s{display:none}.c.on b{background:#ffcf24;color:#16140d;box-shadow:0 0 0 2px var(--ink)}.c.nul b{color:var(--mut);background:var(--soft)}.c.nul.on b{background:#ffcf24;color:#16140d}.c.old b{color:var(--mut);border-style:dashed}
+.nm{font:700 15px var(--mono);margin-top:4px;text-align:left}
+.out{direction:ltr;text-align:left;font:500 16px/1.6 var(--mono);background:var(--soft);border-radius:6px;padding:8px 12px;white-space:pre-wrap;min-height:42px}.out::before{content:"Output  ";color:var(--mut)}
+</style>
+<section class="band" id="kinds" style="background:var(--soft)"><div class="in">
+<h2>أنواع الدوال حسب المدخلات والنتيجة</h2>
+<p>قد تستلم الدالة قيمًا أو لا، وقد تُرجع نتيجة أو لا، فلدينا أربعة أشكال. الكلمة <span class="k">void</span> تعني «لا شيء». نفّذ كل شكل خطوة بخطوة.</p>
+<div class="tr" id="t0"></div>
+<h3>ماذا تفعل <span class="k">return</span>؟</h3>
+<p>تُرجع قيمة واحدة إلى مكان الاستدعاء وتنهي الدالة فورًا، فلا يُنفَّذ أي سطر بعدها.</p>
+<div class="tr" id="t1"></div>
+</div></section>
+
+<section class="band yellow" id="calls"><div class="in">
+<h2>دالة تستدعي دالة أخرى</h2>
+<p>يمكن لأي دالة أن تستدعي دالة أخرى، وليس <code>main</code> فقط. الدالة الأولى تتوقف وتنتظر، وعندما تنتهي الثانية تكمل من المكان نفسه. اختر مثالًا ونفّذه خطوة بخطوة.</p>
+<div class="tr" id="tc"></div>
+<p class="note"><b>قاعدتان:</b> في الاستدعاء المتداخل مثل <code>twice(inc(3))</code> يُنفَّذ الداخلي أولًا. والدالة المستدعاة يجب أن تكون معروفة قبل استعمالها، إما بـ Prototype أو بكتابتها في الأعلى.</p>
+</div></section>
+
+<section class="band" id="scope"><div class="in">
+<h2>الـ Scope: أين يُرى المتغيّر؟</h2>
+<p>المتغيّر المعرَّف داخل دالة هو <span class="k">Local</span>: لا يُرى خارجها ويختفي عند انتهائها. المعرَّف خارج كل الدوال هو <span class="k">Global</span>: تراه كل الدوال بعده. أما <span class="k">static</span> داخل الدالة فيبقى محتفظًا بقيمته بين الاستدعاءات.</p>
+<div class="tr" id="t2"></div>
+<p class="note">استخدم Local وParameters قدر الإمكان. الـ Global تستطيع أي دالة تغييره، فيصعب معرفة مصدر الخطأ.</p>
+</div></section>
+
+<style>.bluef .say{color:#fff}.bluef .two>div>p code{background:#1531a8;color:#fff}</style>
+<section class="band bluef" id="val"><div class="in">
+<h2>Pass by value</h2>
+<p>تستلم الدالة نسخة من القيمة، فتغيير الـ <span class="k">Parameter</span> داخلها لا يغيّر المتغيّر الأصلي في <code>main</code>. إذا أردنا القيمة الجديدة نُرجعها بـ <span class="k">return</span> ونحفظها.</p>
+<div class="tr" id="t3"></div>
+</div></section>
+
+<style>.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:start}@media(max-width:760px){.lab{grid-template-columns:minmax(0,1fr)}}.lab .ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;margin-bottom:12px}.lab label{font:700 15px var(--mono);display:block;margin-bottom:4px;direction:ltr;text-align:left}.res{font:700 clamp(26px,4vw,38px)/1.4 var(--mono);direction:ltr;text-align:left;display:block;overflow-wrap:anywhere}.lab h3{margin:0 0 6px}#math .facts{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}.tabs.code button{font-family:var(--mono);font-size:15px;direction:ltr}svg{display:block;width:100%;height:104px;direction:ltr}svg text{font:700 14px var(--mono);fill:var(--ink);text-anchor:middle}</style>
+<section class="band" id="math" style="background:var(--soft)"><div class="in">
+<h2>دوال جاهزة: <span dir="ltr">math.h</span></h2>
+<p>الـ <span class="k">Built-in functions</span> دوال كتبها غيرك في <span class="k">Library</span> جاهزة. تكتب <code>#include</code> للـ <span class="k">Header file</span> ثم تستدعيها مباشرة، مثلما تستخدم <code>printf</code> من <code>stdio.h</code>. اختر دالة وجرّب قيمًا مختلفة.</p>
+<div class="tabs code" id="mt"></div>
+<div class="lab"><div class="stage"><div class="ins"><div><label for="mx">x</label><input id="mx" inputmode="text" maxlength="9" autocomplete="off"></div><div id="myw"><label for="my">y</label><input id="my" inputmode="text" maxlength="9" autocomplete="off"></div></div><pre class="src" id="mc"></pre></div><div class="stage"><h3 id="mh"></h3><output class="res" id="mr" aria-live="polite"></output><div id="ml"></div><p class="say" id="ms" style="min-height:0"></p></div></div>
+<div class="facts">
+<div><h3>الاستعمال والتشغيل</h3><pre class="src" data-c="#include <math.h>
+
+// gcc main.c -o main -lm"></pre><p>مع <code>gcc</code> على Linux أضف <code>-lm</code> عند الترجمة، وإلا قد تظهر رسالة <span dir="ltr">undefined reference</span>.</p></div>
+<div><h3>النتيجة من نوع <span class="k">double</span></h3><pre class="src" data-c="printf(&quot;%.2f&quot;, sqrt(16)); // 4.00
+int r = (int)round(4.6);   // 5"></pre><p>اطبعها بـ <code>%f</code> وليس <code>%d</code>. وللحصول على عدد صحيح قرّب أولًا ثم حوّل.</p></div>
+<div><h3>الزوايا بالـ <span class="k">Radian</span></h3><pre class="src" data-c="double pi = acos(-1.0);
+double r = 30 * pi / 180;
+printf(&quot;%.2f&quot;, sin(r)); // 0.50"></pre><p>حوّل الدرجات إلى Radian قبل <code>sin</code> و<code>cos</code> و<code>tan</code>.</p></div>
+<div><h3><code>abs</code> أم <code>fabs</code>؟</h3><pre class="src" data-c="abs(-7)     // stdlib.h, int
+fabs(-7.5)  // math.h, double"></pre><p>لا تستعمل <code>abs</code> مع عدد عشري، لأن الجزء الكسري يضيع.</p></div>
+</div></div></section>
+
+<section class="band" id="str"><div class="in">
+<h2>دوال جاهزة: <span dir="ltr">string.h</span></h2>
+<p>الـ <span class="k">String</span> في C هو <code>char</code> Array ينتهي بالحرف الخاص <code>'\0'</code> (<span class="k">Null character</span>). دوال <code>string.h</code> تعرف نهاية النص من هذا الحرف. غيّر النصين وشاهد ما يحدث في الذاكرة.</p>
+<div class="tabs code" id="st"></div>
+<div class="lab"><div class="stage"><div class="ins"><div><label for="s1">s1</label><input id="s1" maxlength="10" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div id="s2w"><label for="s2">s2</label><input id="s2" maxlength="10" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div id="snw"><label for="sn" id="snl">n</label><input id="sn" maxlength="2" autocomplete="off"></div></div><pre class="src" id="sc"></pre></div>
+<div class="stage"><h3 id="sh"></h3><output class="res" id="sr" aria-live="polite"></output><div id="sm"></div><p class="say" id="ss" style="min-height:0"></p></div></div>
+<h3>كيف تعمل strlen من الداخل؟</h3>
+<p>الدوال الجاهزة كُتبت بنفس الأفكار التي تعلمتها. هذه نسخة نكتبها بأنفسنا، وتمرّ على الحروف حتى تجد <code>'\0'</code>.</p>
+<div class="tr" id="t5"></div>
+<div class="facts">
+<div><h3>مكان للحرف <code>'\0'</code></h3><pre class="src" data-c="char s[6] = &quot;Hello&quot;;  // 5 + 1"></pre><p>احجز دائمًا خانة إضافية. الدوال <code>strcpy</code> و<code>strcat</code> لا تفحص الحجم.</p></div>
+<div><h3><code>sizeof</code> أم <code>strlen</code>؟</h3><pre class="src" data-c="char s[12] = &quot;Hello&quot;;
+strlen(s)  // 5
+sizeof(s)  // 12"></pre><p>الأولى تعدّ الحروف قبل <code>'\0'</code>، والثانية تعطي حجم الـ Array كله.</p></div>
+<div><h3>قراءة نص فيه مسافات</h3><pre class="src" data-c="char s[50];
+fgets(s, sizeof(s), stdin);
+s[strcspn(s, &quot;\n&quot;)] = '\0';"></pre><p><code>scanf("%s", s)</code> تتوقف عند أول مسافة. أما <code>fgets</code> فتقرأ السطر، والسطر الأخير يحذف منه علامة السطر الجديد.</p></div>
+</div></div></section>
+
+<style>.er{display:grid;gap:14px;margin-top:18px}.er>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr);gap:14px;align-items:center;border-top:2px solid var(--line);padding-top:14px}.er p{margin:0;font-size:16px}.er small{font-size:14px;font-weight:700;display:block}.er .w{color:var(--bad)}.er .g{color:var(--ok)}@media(max-width:760px){.er>div{grid-template-columns:minmax(0,1fr)}}</style>
+<section class="band" id="err" style="background:var(--soft)"><div class="in"><h2>أخطاء شائعة وتصحيحها</h2><div class="er" id="er"></div></div></section>
+<style>.q{background:var(--bg);border:2px solid var(--ink);border-radius:8px;padding:16px 18px;margin-top:14px}.q h3{margin:0 0 10px;font:700 17px/1.7 "IBM Plex Sans Arabic",sans-serif}.q h3 span{display:inline-grid;place-items:center;min-width:34px;height:34px;background:#16140d;color:#ffcf24;border-radius:5px;margin-inline-end:10px;font-family:var(--mono)}.q .src{margin-bottom:12px}.op{display:flex;flex-wrap:wrap;gap:8px}.op button{direction:ltr;font-family:var(--mono);font-size:15px;text-align:left;overflow-wrap:anywhere}.op .y{background:#0b6b3a;color:#fff}.op .n{background:#b51a14;color:#fff}.op input{width:130px;height:44px;border:2px solid var(--ink);border-radius:6px;padding:0 12px;direction:ltr;font:700 18px var(--mono);background:var(--bg)}.fb{margin:10px 0 0;font-weight:500}.fb.y{color:var(--ok)}.fb.n{color:var(--bad)}.sc{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}.facts .src{font-size:13.5px}.sc output{direction:ltr;font:800 30px Alexandria,sans-serif}details{margin-top:8px}summary{text-decoration:underline;text-underline-offset:5px;cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}.cp{margin-top:8px}.gh{font-size:22px;margin:34px 0 0}.q .src{white-space:normal}.tf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;margin-top:14px;align-items:start}.tf .q{margin:0}</style>
+<section class="band yellow" id="quiz"><div class="in">
+<div class="sc"><h2>اختبر نفسك</h2><div class="sc"><output id="score" aria-live="polite"></output><button id="again">ابدأ من جديد</button></div></div>
+<p>حاول الإجابة قبل تشغيل الكود. افترض أن ملفات <code>#include</code> المطلوبة موجودة.</p>
+<div id="qs"></div>
+<h2 style="margin-top:44px">اكتب برنامجًا</h2><p>اكتب الحل بنفسك أولًا، ثم قارنه بالحل المقترح.</p><div id="ex"></div>
+</div></section><footer class="band" style="background:#16140d;color:#fff;padding-block:22px"><div class="in"><p class="by" style="margin:0;color:#ffcf24">Prepared by Ebtihal Abdaljabar</p></div></footer>
+<script>{
+const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const RX=/(\/\/.*|\/\*.*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])')|\b(int|void|const|for|if|else|while|char|static|return|sizeof|double|float)\b|(#include|printf|scanf|main|\b(?:sqrt|pow|cbrt|fabs|abs|ceil|floor|round|trunc|fmod|hypot|exp|log10|log|sin|cos|tan|acos|str[a-z]+|fgets)(?=\())|\b(\d+(?:\.\d+)?)\b/g;
+const hl=s=>{let o='',p=0;for(const m of s.matchAll(RX)){o+=E(s.slice(p,m.index));const k=['cm','st','kw','fn','nu'][m.slice(1).findIndex(x=>x!==undefined)];o+=`<span class="${k}">${E(m[0])}</span>`;p=m.index+m[0].length}return o+E(s.slice(p))};
+const src=(s,on=-1)=>'<div>'+s.split('\n').map((l,i)=>`<span class="l${i===on?' on':''}">${hl(l)||' '}</span>`).join('')+'</div>';
+// Arabic text with `code` marks
+const T=s=>s.split('`').map((x,i)=>i%2?`<code>${E(x)}</code>`:E(x)).join('');
+document.querySelectorAll('[data-c]').forEach(e=>e.innerHTML=src(e.dataset.c));
+const KEY='c-functions-lesson-v3';let S={fn:0,fa:[['5'],['3','4'],['12','9'],['7']],an:0,mf:0,mx:'49',my:'2',sf:0,s1:'Hello',s2:'World',n:'3',ch:'l',q:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const num=s=>s.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('−','-').trim();
+const FN=[
+{n:'square',p:['x'],c:'int square(int x) {\n    return x * x;\n}',f:x=>x*x,t:'مربع العدد. Parameter واحد ونتيجة واحدة.',d:[5]},
+{n:'add',p:['a','b'],c:'int add(int a, int b) {\n    return a + b;\n}',f:(a,b)=>a+b,t:'جمع عددين. القيمة الأولى تذهب إلى `a` والثانية إلى `b` حسب الترتيب.',d:[3,4]},
+{n:'maxOf',p:['a','b'],c:'int maxOf(int a, int b) {\n    if (a > b)\n        return a;\n    return b;\n}',f:(a,b)=>a>b?a:b,t:'تُرجع الأكبر. في الدالة أكثر من `return`، لكن يُنفَّذ واحد فقط.',d:[12,9]},
+{n:'isEven',p:['n'],c:'int isEven(int n) {\n    return n % 2 == 0;\n}',f:n=>n%2===0?1:0,t:'تجيب عن سؤال: النتيجة 1 تعني نعم، و0 تعني لا.',d:[7]}];
+const fval=()=>{const F=FN[S.fn],v=S.fa[S.fn];const ok=v.every(x=>/^-?\d+$/.test(x));$('fo').textContent=ok?F.f(...v.map(Number)):'?';$('fn').textContent=`${F.n}(${v.join(', ')})`;$('fs').innerHTML=ok?T(F.t):'اكتب عددًا صحيحًا.';save()};
+const fdraw=()=>{$('ft').innerHTML=FN.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===S.fn}" dir="ltr" style="font-family:var(--mono)">${x.n}</button>`).join('');const F=FN[S.fn];$('fi').innerHTML='<small>Arguments</small>'+F.p.map((p,i)=>`<label for="fa${i}">${p}</label><input id="fa${i}" data-i="${i}" maxlength="4" autocomplete="off" value="${E(S.fa[S.fn][i])}">`).join('');$('fc').innerHTML=src(F.c);fval()};
+$('ft').onclick=e=>{const b=e.target.closest('button');if(b){S.fn=+b.dataset.i;fdraw();$('ft').children[S.fn].focus()}};
+$('fi').oninput=e=>{S.fa[S.fn][+e.target.dataset.i]=num(e.target.value);fval()};fdraw();
+
+/* anatomy */
+const AN=[['int','Return type','نوع القيمة التي تُرجعها الدالة. إذا لم تُرجع شيئًا نكتب `void`.'],[' '],['add','Function name','اسم نختاره بنفس قواعد أسماء المتغيّرات. اختر فعلًا يصف المهمة مثل `add` أو `printLine`.'],['('],['int a, int b','Parameters','المتغيّرات التي تستقبل القيم. نكتب نوع كل واحد منها على حدة، فلا يصح `int a, b`. وإذا لم توجد مدخلات نكتب `void`.'],[') {\n    '],['int sum = a + b;','Body','التعليمات بين `{` و`}`. المتغيّر `sum` هنا Local، أي لا يُعرف خارج هذه الدالة.'],['\n    '],['return sum;','Return statement','ترسل النتيجة إلى مكان الاستدعاء وتنهي الدالة. يجب أن يناسب نوع القيمة الـ Return type.'],['\n}']];
+const ana=()=>{$('ac').innerHTML=AN.map((x,i)=>x[1]?`<button data-i="${i}" aria-pressed="${i===S.an}">${E(x[0])}</button>`:E(x[0])).join('');$('ah').textContent=AN[S.an][1];$('ah').dir='ltr';$('ah').style.textAlign='right';$('as').innerHTML=T(AN[S.an][2]);save()};
+$('ac').onclick=e=>{const b=e.target.closest('button');if(b){S.an=+b.dataset.i;ana();$('ac').querySelector('[aria-pressed=true]').focus()}};ana();
+
+const cell=(i,v,a,cls='',tag='div',x='')=>`<${tag} class="c ${cls}" ${x}><i>${i}</i><b>${v}</b><s>${a}</s></${tag}>`;
+const arr=(n,a)=>{const D=a.d;if(Array.isArray(D[0])){return`<div class="nm">${n}</div><div class="scroll"><div class="g2" style="grid-template-columns:34px repeat(${D[0].length},50px)"><span></span>${D[0].map((_,j)=>`<span class="h">${j}</span>`).join('')}${D.map((r,i)=>`<span class="rl">${i}</span>`+r.map((v,j)=>cell('',v,'',a.on&&a.on[0]===i&&a.on[1]===j?'on':'')).join('')).join('')}</div></div>`}
+ return`<div class="nm">${n}</div><div class="scroll"><div class="mem" style="grid-auto-flow:column">${D.map((v,i)=>cell(`[${i}]`,v,a.ad?1000+4*i:'',a.on===i?'on':'')).join('')}${a.bad?cell(`[${D.length}]`,'?','','bad on'):''}</div></div>`};
+const frame=(f,i)=>`<div class="fr${i?' f2':''}"><h4>${f.n}</h4>${Object.keys(f.v).length?`<div class="vs">${Object.entries(f.v).map(([k,v])=>`<div class="${(f.ch||[]).includes(k)?'on':''}">${k} = ${v}</div>`).join('')}</div>`:''}${Object.entries(f.a||{}).map(([n,a])=>arr(n,a)).join('')}</div>`;
+const tracer=(id,P)=>{const el=$(id);let p=0,s=0,tm=0,steps;
+ el.innerHTML=`<div class="tabs">${P.map((x,i)=>`<button data-p="${i}">${x.n}</button>`).join('')}</div><div class="two"><div><pre class="src"></pre><p class="say" aria-live="polite"></p></div><div class="stage"><div class="fs"></div><div class="out"></div><div class="bar"><button class="go" data-a="n">التالي</button><button data-a="b">السابق</button><button data-a="p">تشغيل</button><button data-a="r">إعادة</button><span></span></div></div></div>`;
+ const q=x=>el.querySelector(x),stop=()=>{clearInterval(tm);tm=0;q('[data-a=p]').textContent='تشغيل'};
+ const draw=()=>{const x=steps[s];const pre=q('.src');pre.innerHTML=src(P[p].c,x.l);q('.say').innerHTML=T(x.t);q('.fs').innerHTML=x.f.map(frame).join('');q('.out').textContent=x.o||'';q('.bar span').textContent=`الخطوة ${s+1} من ${steps.length}`;q('[data-a=n]').disabled=s===steps.length-1;q('[data-a=b]').disabled=!s;el.querySelectorAll('[data-p]').forEach((b,i)=>b.setAttribute('aria-pressed',i===p))};
+ const load=i=>{stop();p=i;s=0;steps=[...P[i].run()].map(x=>JSON.parse(JSON.stringify(x)));
+  draw()};
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p)return load(+b.dataset.p);const a=b.dataset.a;if(a==='p'){if(tm)return stop();if(s===steps.length-1)s=0;b.textContent='إيقاف';draw();tm=setInterval(()=>{if(s<steps.length-1){s++;draw()}if(s>=steps.length-1)stop()},1100);return}stop();if(a==='n'&&s<steps.length-1)s++;if(a==='b'&&s)s--;if(a==='r')s=0;draw()});
+ load(0)};
+
+const fr=(n,v={},ch=[],a)=>({n,v:{...v},ch,...(a?{a}:{})}),st=(l,f,t,o='')=>({l,f,t,o});
+tracer('t0',[
+{n:'بلا مدخلات ولا نتيجة',c:'void hello(void) {\n    printf("Welcome to C\\n");\n}\n\nint main(void) {\n    hello();\n    hello();\n    return 0;\n}',*run(){const m=fr('main()'),h=fr('hello()');yield st(4,[m],'التنفيذ يبدأ دائمًا من `main`، حتى لو كُتبت الدوال قبلها.');yield st(5,[m],'استدعاء `hello`. الأقواس ضرورية حتى لو كانت فارغة.');yield st(1,[m,h],'ننتقل إلى داخل الدالة وننفّذ ما فيها.','Welcome to C\n');yield st(6,[m],'انتهت الدالة فعدنا إلى السطر التالي، وهو استدعاء ثانٍ.','Welcome to C\n');yield st(1,[m,h],'نفس الكود يعمل مرة أخرى دون إعادة كتابته.','Welcome to C\nWelcome to C\n');yield st(7,[m],'ينتهي البرنامج.','Welcome to C\nWelcome to C\n')}},
+{n:'مدخلات دون نتيجة',c:'void stars(int n) {\n    for (int i = 0; i < n; i++)\n        printf("*");\n    printf("\\n");\n}\n\nint main(void) {\n    stars(3);\n    stars(5);\n    return 0;\n}',*run(){const m=fr('main()');yield st(7,[m],'نستدعي الدالة بالـ Argument وقيمته 3.');yield st(0,[m,fr('stars()',{n:3},['n'])],'القيمة 3 نُسخت إلى الـ Parameter `n`.');yield st(2,[m,fr('stars()',{n:3})],'تُطبع 3 نجوم. النوع `void` لأن الدالة تطبع ولا تُرجع قيمة.','***');yield st(3,[m,fr('stars()',{n:3})],'سطر جديد ثم تنتهي الدالة.','***\n');yield st(8,[m],'استدعاء جديد بقيمة مختلفة.','***\n');yield st(2,[m,fr('stars()',{n:5},['n'])],'الآن `n` يساوي 5.','***\n*****');yield st(9,[m],'هذه فائدة الـ Parameters: دالة واحدة ونتائج مختلفة.','***\n*****\n')}},
+{n:'نتيجة دون مدخلات',c:'int readAge(void) {\n    int x;\n    scanf("%d", &x);   // input: 20\n    return x;\n}\n\nint main(void) {\n    int age = readAge();\n    printf("%d", age);\n    return 0;\n}',in:'20',*run(){yield st(7,[fr('main()',{age:'?'})],'يُنفَّذ الاستدعاء أولًا قبل الإسناد، فقيمة `age` لم تُحدَّد بعد.');yield st(1,[fr('main()',{age:'?'}),fr('readAge()',{x:'?'},['x'])],'المتغيّر `x` محلي داخل الدالة.');yield st(2,[fr('main()',{age:'?'}),fr('readAge()',{x:20},['x'])],'أدخل المستخدم 20.');yield st(3,[fr('main()',{age:'?'}),fr('readAge()',{x:20})],'`return x` ترسل القيمة 20 إلى مكان الاستدعاء.');yield st(7,[fr('main()',{age:20},['age'])],'حلّت القيمة 20 محل `readAge()` وحُفظت في `age`.');yield st(8,[fr('main()',{age:20})],'نطبع القيمة.','20')}},
+{n:'مدخلات ونتيجة',c:'int add(int a, int b) {\n    int sum = a + b;\n    return sum;\n}\n\nint main(void) {\n    int s = add(3, 4);\n    printf("%d", s);\n    return 0;\n}',*run(){const m=fr('main()',{s:'?'});yield st(6,[m],'نحتاج إلى نتيجة الدالة قبل أن نحفظها في `s`.');yield st(0,[m,fr('add()',{a:3,b:4},['a','b'])],'الأول إلى `a` والثاني إلى `b`.');yield st(1,[m,fr('add()',{a:3,b:4,sum:7},['sum'])],'نحسب المجموع في متغيّر محلي.');yield st(2,[m,fr('add()',{a:3,b:4,sum:7})],'نُرجع 7 وتنتهي الدالة، فتختفي `a` و`b` و`sum`.');yield st(6,[fr('main()',{s:7},['s'])],'أصبحت `s` تساوي 7.');yield st(7,[fr('main()',{s:7})],'هذا أكثر الأشكال استعمالًا، لأن `main` تقرر ماذا تفعل بالنتيجة.','7')}}]);
+tracer('t1',[
+{n:'return ينهي الدالة',c:'int grade(int mark) {\n    if (mark >= 50)\n        return 1;\n    printf("Failed ");\n    return 0;\n}\n\nint main(void) {\n    printf("%d\\n", grade(70));\n    printf("%d\\n", grade(30));\n    return 0;\n}',*run(){const m=fr('main()'),g=x=>fr('grade()',{mark:x});yield st(8,[m],'الدالة تُستدعى أولًا، ثم تُطبع نتيجتها.');yield st(1,[m,g(70)],'الشرط `70 >= 50` صحيح.');yield st(2,[m,g(70)],'نُرجع 1 ونخرج فورًا. لن يصل التنفيذ إلى `Failed`.');yield st(8,[m],'طُبعت النتيجة 1.','1\n');yield st(1,[m,g(30)],'في الاستدعاء الثاني `30 >= 50` خاطئ، فنتجاوز `return 1`.','1\n');yield st(3,[m,g(30)],'هنا فقط يُنفَّذ هذا السطر.','1\nFailed ');yield st(4,[m,g(30)],'نُرجع 0.','1\nFailed ');yield st(9,[m],'طُبعت النتيجة 0.','1\nFailed 0\n')}}]);
+tracer('tc',[
+{n:'مجموع مربعين',c:'int square(int x) {\n    return x * x;\n}\n\nint sumSquares(int a, int b) {\n    return square(a) + square(b);\n}\n\nint main(void) {\n    printf("%d", sumSquares(3, 4));\n    return 0;\n}',*run(){const m=fr('main()'),s=fr('sumSquares()',{a:3,b:4});yield st(9,[m],'نستدعي `sumSquares`.');yield st(5,[m,s],'هذه الدالة تحتاج إلى مربعين، فتستدعي `square`.');yield st(1,[m,s,fr('square()',{x:3},['x'])],'مربع 3 هو 9. الدالتان السابقتان تنتظران.');yield st(1,[m,s,fr('square()',{x:4},['x'])],'مربع 4 هو 16.');yield st(5,[m,s],'نجمع 9 + 16 ونُرجع 25.');yield st(9,[m],'قسّمنا المسألة إلى دوال صغيرة يسهل اختبارها.','25')}},
+{n:'استدعاء داخل استدعاء',c:'int inc(int x) {\n    return x + 1;\n}\n\nint twice(int x) {\n    return x * 2;\n}\n\nint main(void) {\n    printf("%d", twice(inc(3)));\n    return 0;\n}',*run(){const m=fr('main()');yield st(9,[m],'لا يمكن استدعاء `twice` قبل معرفة قيمتها، فنبدأ بالداخلي `inc(3)`.');yield st(1,[m,fr('inc()',{x:3},['x'])],'`inc(3)` تُرجع 4.');yield st(9,[m],'أصبح السطر مثل `twice(4)`.');yield st(5,[m,fr('twice()',{x:4},['x'])],'`twice(4)` تُرجع 8. المتغيّر `x` هنا مستقل عن `x` في `inc`.');yield st(9,[m],'لو عكسنا الترتيب `inc(twice(3))` لكانت النتيجة 7.','8')}},
+{n:'الأكبر من ثلاثة',c:'int maxOf(int a, int b) {\n    if (a > b)\n        return a;\n    return b;\n}\n\nint maxOf3(int a, int b, int c) {\n    int m = maxOf(a, b);\n    return maxOf(m, c);\n}\n\nint main(void) {\n    printf("%d", maxOf3(4, 9, 6));\n    return 0;\n}',*run(){const m=fr('main()'),t=(x,c)=>fr('maxOf3()',{a:4,b:9,c:6,m:x},c);yield st(12,[m],'نريد الأكبر بين 4 و9 و6.');yield st(7,[m,t('?')],'لدينا دالة تقارن عددين، فنستعملها بدل كتابة المقارنة من جديد.');yield st(3,[m,t('?'),fr('maxOf()',{a:4,b:9},['b'])],'4 ليست أكبر من 9، فنُرجع `b` وهي 9.');yield st(7,[m,t(9,['m'])],'حُفظت 9 في `m`.');yield st(8,[m,t(9)],'الآن نقارن `m` مع `c`.');yield st(2,[m,t(9),fr('maxOf()',{a:9,b:6},['a'])],'9 أكبر من 6، فنُرجع `a` وهي 9.');yield st(12,[m],'استعملنا `maxOf` مرتين ولم نكرر الكود.','9')}},
+{n:'دوال void وترتيب الطباعة',c:'void line(void) {\n    printf("-----\\n");\n}\n\nvoid title(void) {\n    line();\n    printf("MENU\\n");\n    line();\n}\n\nint main(void) {\n    title();\n    printf("1. Start\\n");\n    return 0;\n}',*run(){const m=fr('main()'),t=fr('title()'),l=fr('line()'),a='-----\n',b=a+'MENU\n',c=b+a;yield st(11,[m],'نستدعي `title`.');yield st(5,[m,t],'أول ما تفعله `title` هو استدعاء `line`.');yield st(1,[m,t,l],'تُطبع الشرطات، و`title` تنتظر.',a);yield st(6,[m,t],'عدنا إلى `title` في السطر التالي مباشرة.',b);yield st(7,[m,t],'استدعاء ثانٍ للدالة `line`.',b);yield st(1,[m,t,l],'تُطبع الشرطات مرة أخرى.',c);yield st(12,[m],'انتهت `title` فأكملت `main` عملها.',c+'1. Start\n')}},
+{n:'دالة داخل if',c:'int isPass(int mark) {\n    return mark >= 50;\n}\n\nvoid report(int mark) {\n    if (isPass(mark))\n        printf("Pass\\n");\n    else\n        printf("Fail\\n");\n}\n\nint main(void) {\n    report(70);\n    report(30);\n    return 0;\n}',*run(){const m=fr('main()'),r=x=>fr('report()',{mark:x});yield st(12,[m],'نستدعي `report` بالقيمة 70.');yield st(5,[m,r(70)],'لحساب الشرط نستدعي `isPass`.');yield st(1,[m,r(70),fr('isPass()',{mark:70},['mark'])],'70 >= 50 صحيح، فتُرجع 1.');yield st(6,[m,r(70)],'القيمة 1 تعني صحيح، فتُطبع Pass.','Pass\n');yield st(13,[m],'استدعاء جديد بالقيمة 30.','Pass\n');yield st(1,[m,r(30),fr('isPass()',{mark:30},['mark'])],'30 >= 50 خاطئ، فتُرجع 0.','Pass\n');yield st(8,[m,r(30)],'القيمة 0 تعني خطأ، فننفّذ `else`. دالة تقرر ودالة تطبع.','Pass\nFail\n')}},
+{n:'دالة داخل حلقة',c:'void stars(int n) {\n    for (int i = 0; i < n; i++)\n        printf("*");\n    printf("\\n");\n}\n\nvoid triangle(int h) {\n    for (int i = 1; i <= h; i++)\n        stars(i);\n}\n\nint main(void) {\n    triangle(3);\n    return 0;\n}',*run(){const m=fr('main()');let o='';yield st(12,[m],'نريد مثلثًا من 3 أسطر.');for(let i=1;i<4;i++){yield st(8,[m,fr('triangle()',{h:3,i},['i'])],`\`i\` = ${i}، فنستدعي \`stars(${i})\`.`,o);o+='*'.repeat(i)+'\n';yield st(3,[m,fr('triangle()',{h:3,i}),fr('stars()',{n:i},['n'])],`طُبع سطر فيه عدد النجوم ${i}. المتغيّر \`i\` داخل \`stars\` مستقل عن \`i\` في \`triangle\`.`,o)}yield st(13,[m],'كل دالة لها مهمة واحدة: واحدة ترسم سطرًا، والأخرى تكرر الأسطر.',o)}},
+{n:'سلسلة من ثلاث دوال',c:'double square(double x) {\n    return x * x;\n}\n\ndouble circleArea(double r) {\n    return 3.14 * square(r);\n}\n\ndouble cylinder(double r, double h) {\n    return circleArea(r) * h;\n}\n\nint main(void) {\n    printf("%.2f", cylinder(2, 10));\n    return 0;\n}',*run(){const m=fr('main()'),c=fr('cylinder()',{r:2,h:10}),a=fr('circleArea()',{r:2});yield st(13,[m],'نحسب حجم أسطوانة نصف قطرها 2 وارتفاعها 10.');yield st(9,[m,c],'الحجم = مساحة القاعدة × الارتفاع، فنحتاج إلى `circleArea`.');yield st(5,[m,c,a],'المساحة تحتاج إلى مربع نصف القطر، فنستدعي `square`.');yield st(1,[m,c,a,fr('square()',{x:2},['x'])],'ثلاث دوال تنتظر الآن. `square` تُرجع 4.');yield st(5,[m,c,a],'3.14 × 4 = 12.56.');yield st(9,[m,c],'12.56 × 10 = 125.6.');yield st(13,[m],'عادت النتيجة إلى `main` عبر الدوال الثلاث.','125.60')}}]);
+tracer('t2',[
+{n:'Local',c:'void test(void) {\n    int x = 99;\n    printf("%d ", x);\n}\n\nint main(void) {\n    int x = 5;\n    test();\n    printf("%d", x);\n    return 0;\n}',*run(){const m=fr('main()',{x:5});yield st(6,[fr('main()',{x:5},['x'])],'متغيّر `x` خاص بـ `main`.');yield st(1,[m,fr('test()',{x:99},['x'])],'متغيّر آخر له الاسم نفسه لكنه في دالة أخرى، ولا علاقة بينهما.');yield st(2,[m,fr('test()',{x:99})],'الدالة ترى نسختها فقط.','99 ');yield st(8,[m],'انتهت `test` واختفى متغيّرها. قيمة `x` في `main` ما زالت 5.','99 5')}},
+{n:'Global',c:'int total = 0;\n\nvoid deposit(int amount) {\n    total += amount;\n}\n\nint main(void) {\n    deposit(10);\n    deposit(25);\n    printf("%d", total);\n    return 0;\n}',*run(){const g=(t,c)=>fr('Global',{total:t},c?['total']:[]),m=fr('main()');yield st(0,[g(0,1)],'المتغيّر `total` معرَّف خارج كل الدوال، ويبقى طوال البرنامج.');yield st(7,[g(0),m],'استدعاء أول.');yield st(3,[g(10,1),m,fr('deposit()',{amount:10})],'الدالة تصل إلى `total` مباشرة دون أن نمرّره.');yield st(3,[g(35,1),m,fr('deposit()',{amount:25})],'الاستدعاء الثاني يضيف 25 إلى القيمة نفسها.');yield st(9,[g(35),m],'و`main` أيضًا تراه.','35')}},
+{n:'static',c:'void visit(void) {\n    static int count = 0;\n    count++;\n    printf("%d ", count);\n}\n\nint main(void) {\n    visit();\n    visit();\n    visit();\n    return 0;\n}',*run(){let o='';const m=fr('main()'),s=(c,h)=>fr('static',{count:c},h?['count']:[]);yield st(1,[s(0),m],'التهيئة `static int count = 0` تحدث مرة واحدة قبل بدء البرنامج، ولا تتكرر.');for(let i=1;i<4;i++){yield st(6+i,[s(i-1),m],`الاستدعاء رقم ${i}. القيمة المحفوظة الآن ${i-1}.`,o);yield st(2,[s(i,1),m,fr('visit()')],`أصبحت القيمة ${i}.`,o);o+=i+' ';yield st(3,[s(i),m,fr('visit()')],'تنتهي الدالة لكن `count` لا يختفي.',o)}yield st(10,[s(3),m],'لو حذفنا `static` لكان الناتج `1 1 1`.',o)}}]);
+tracer('t3',[
+{n:'التغيير في النسخة',c:'void swap(int a, int b) {\n    int temp = a;\n    a = b;\n    b = temp;\n}\n\nint main(void) {\n    int x = 3, y = 8;\n    swap(x, y);\n    printf("%d %d", x, y);\n    return 0;\n}',*run(){const m=fr('main()',{x:3,y:8});yield st(7,[m],'نريد أن تصبح `x` = 8 و`y` = 3.');yield st(0,[m,fr('swap()',{a:3,b:8},['a','b'])],'وصلت نسختان من القيمتين.');yield st(1,[m,fr('swap()',{a:3,b:8,temp:3},['temp'])],'نحفظ `a` مؤقتًا.');yield st(2,[m,fr('swap()',{a:8,b:8,temp:3},['a'])],'التغيير في النسخة `a`.');yield st(3,[m,fr('swap()',{a:8,b:3,temp:3},['b'])],'تبدّلت النسختان، لكن انظر إلى `main`: لم يتغير شيء.');yield st(9,[m],'اختفت النسختان وبقي الأصل كما هو.','3 8')}},
+{n:'إرجاع القيمة الجديدة',c:'int addTen(int n) {\n    n = n + 10;\n    return n;\n}\n\nint main(void) {\n    int n = 5;\n    addTen(n);\n    n = addTen(n);\n    printf("%d", n);\n    return 0;\n}',*run(){const m=(x,c)=>fr('main()',{n:x},c),f=(x,c)=>fr('addTen()',{n:x},c);yield st(6,[m(5,['n'])],'المتغيّر `n` في `main` يساوي 5.');yield st(1,[m(5),f(15,['n'])],'تغيّرت النسخة داخل `addTen` فقط.');yield st(7,[m(5)],'رجعت القيمة 15 لكننا لم نحفظها، فبقيت `n` تساوي 5.');yield st(2,[m(5),f(15)],'استدعاء ثانٍ يُرجع 15.');yield st(8,[m(15,['n'])],'هذه المرة حفظنا النتيجة في `n`.');yield st(9,[m(15)],'هكذا نغيّر قيمة في `main`: نُرجعها ثم نحفظها.','15')}}]);
+tracer('t5',[{n:'myLength',c:"int myLength(const char s[]) {\n    int i = 0;\n    while (s[i] != '\\0')\n        i++;\n    return i;\n}\n\nint main(void) {\n    char w[4] = \"cat\";\n    printf(\"%d\", myLength(w));\n    return 0;\n}",*run(){const m=on=>fr('main()',{},[],{w:{d:['c','a','t','\\0'],on}});yield st(8,[m()],'ثلاثة حروف، والخانة الرابعة للحرف `\'\\0\'`.');yield st(1,[m(),fr('myLength()',{i:0},['i'])],'نبدأ العدّ من 0.');for(let i=0;i<3;i++){yield st(2,[m(i),fr('myLength()',{i})],`\`s[${i}]\` هو الحرف ${'cat'[i]}، وليس نهاية النص.`);yield st(3,[m(i),fr('myLength()',{i:i+1},['i'])],`نزيد العدّاد إلى ${i+1}.`)}yield st(2,[m(3),fr('myLength()',{i:3})],'وصلنا إلى `\'\\0\'` فتتوقف الحلقة.');yield st(4,[m(),fr('myLength()',{i:3})],'نُرجع 3. الحرف `\'\\0\'` لا يُحسب ضمن الطول.');yield st(9,[m()],'النتيجة نفسها التي تعطيها `strlen`.','3')}}]);
+
+/* math lab */
+const fix=(v,p)=>{if(Number.isNaN(v))return'nan';if(!Number.isFinite(v))return v<0?'-inf':'inf';const n=v<0||Object.is(v,-0)?'-':'',a=Math.abs(v);if(a<1e15){const e=a.toFixed(20),k=e.indexOf('.')+1+p;if(/^50*$/.test(e.slice(k))&&+e[k-1]%2===0)return n+e.slice(0,k)}return n+a.toFixed(p)};
+const rnd=x=>Math.abs(x%1)===.5?(x<0?-1:1)*Math.ceil(Math.abs(x)):Object.is(Math.round(x),0)&&x<0?-0:Math.round(x);
+const D=Math.PI/180;
+const MF=[['sqrt',1,Math.sqrt,'الجذر التربيعي Square root','إذا كان العدد سالبًا تكون النتيجة `nan` (ليست عددًا)، لذلك افحص القيمة قبل الاستدعاء.',[49]],
+['pow',2,(x,y)=>(x===1||y===0)?1:Math.pow(x,y),'الأس Power: x مرفوعة إلى y','المؤثر `^` في C ليس أسًّا بل عملية على الـ Bits، فاستخدم `pow`.',[2,3]],
+['cbrt',1,Math.cbrt,'الجذر التكعيبي Cube root','تقبل الأعداد السالبة، بخلاف `sqrt`.',[27]],
+['fabs',1,Math.abs,'القيمة المطلقة Absolute value','تحذف إشارة السالب من العدد العشري.',[-7.5]],
+['ceil',1,Math.ceil,'التقريب إلى الأعلى Ceiling','أصغر عدد صحيح لا يقل عن x. مفيدة لحساب عدد الحافلات أو الصفحات.',[4.2]],
+['floor',1,Math.floor,'التقريب إلى الأسفل Floor','أكبر عدد صحيح لا يزيد عن x. انتبه إلى السالب: `floor(-4.2)` تعطي `-5`.',[4.8]],
+['round',1,rnd,'التقريب إلى أقرب عدد صحيح Round','النصف يُقرَّب بعيدًا عن الصفر: `round(2.5)` تعطي `3`، و`round(-2.5)` تعطي `-3`.',[2.5]],
+['trunc',1,Math.trunc,'حذف الجزء الكسري Truncate','تقرّب دائمًا باتجاه الصفر، مثل التحويل `(int)x`.',[-4.8]],
+['fmod',2,(x,y)=>x%y,'باقي القسمة للأعداد العشرية','المؤثر `%` يعمل مع الأعداد الصحيحة فقط، وهذه بديله للعشرية.',[7.5,2]],
+['hypot',2,Math.hypot,'وتر المثلث القائم Hypotenuse','تحسب الجذر التربيعي لـ x² + y²، ومفيدة للمسافة بين نقطتين.',[3,4]],
+['exp',1,Math.exp,'الدالة الأسية: e مرفوعة إلى x','قيمة e تقريبًا 2.718282.',[1]],
+['log',1,Math.log,'اللوغاريتم الطبيعي Natural logarithm','أساسها e وليس 10. تحتاج إلى عدد أكبر من 0.',[10]],
+['log10',1,Math.log10,'اللوغاريتم للأساس 10','`log10(1000)` تعطي 3 لأن 10 × 10 × 10 = 1000.',[1000]],
+['sin',1,x=>Math.sin(x*D),'جيب الزاوية Sine','هنا x بالدرجات، والكود يحوّلها إلى Radian.',[30],1],
+['cos',1,x=>Math.cos(x*D),'جيب تمام الزاوية Cosine','هنا x بالدرجات، والكود يحوّلها إلى Radian.',[60],1],
+['tan',1,x=>Math.tan(x*D),'ظل الزاوية Tangent','هنا x بالدرجات. عند 90 درجة يظهر عدد ضخم جدًا لأن الظل غير معرّف.',[45],1]];
+const dec=s=>num(s).replace(/[٫,]/,'.');const dbl=s=>/^-?\d*\.?\d+$/.test(s)?(/\./.test(s)?s.replace(/^(-?)\./,'$10.'):s+'.0'):null;
+const line=()=>{const w=$('ml').querySelector('svg');if(!w)return;const W=w.clientWidth||300,x=+S.mx,r=MF[S.mf][2](x),a=Math.floor(Math.min(x,r))-1,b=Math.ceil(Math.max(x,r))+1,X=v=>30+(v-a)/(b-a)*(W-60);let o=`<line x1="14" x2="${W-14}" y1="62" y2="62" stroke="var(--ink)" stroke-width="3"/>`;for(let i=a;i<=b;i++)o+=`<line x1="${X(i)}" x2="${X(i)}" y1="54" y2="70" stroke="var(--ink)" stroke-width="3"/><text x="${X(i)}" y="92">${i}</text>`;o+=`<path d="M${X(x)} 46 Q${(X(x)+X(r))/2} 12 ${X(r)} 46" fill="none" stroke="var(--blue)" stroke-width="3" stroke-dasharray="6 5"/><circle cx="${X(r)}" cy="62" r="10" fill="#ffcf24" stroke="var(--ink)" stroke-width="3"/><circle cx="${X(x)}" cy="62" r="6" fill="var(--bad)"/><text x="${X(x)}" y="20" style="fill:var(--bad)">x</text>`;w.innerHTML=o};
+const mval=()=>{const F=MF[S.mf],x=dbl(S.mx),y=dbl(S.my),two=F[1]===2,ok=x!==null&&(!two||y!==null);const call=F[6]?`${F[0]}(x * pi / 180)`:two?`${F[0]}(x, y)`:`${F[0]}(x)`;
+$('mc').innerHTML=src(`#include <math.h>\n\n${F[6]?'double pi = acos(-1.0);\n':''}double x = ${x??'?'};\n${two?`double y = ${y??'?'};\n`:''}double r = ${call};\nprintf("%.4f", r);`);
+$('mr').textContent=ok?fix(two?F[2](+x,+y):F[2](+x),4):'?';$('mh').textContent=F[3];$('ms').innerHTML=ok?T(F[4]):T('اكتب عددًا مثل `4.5` أو `-2`.');
+const L=ok&&/ceil|floor|round|trunc/.test(F[0])&&Math.abs(x)<1000;$('ml').innerHTML=L?'<svg role="img" aria-label="خط الأعداد: من x إلى النتيجة"></svg>':'';if(L)line();save()};
+const mdraw=()=>{$('mt').innerHTML=MF.map((f,i)=>`<button data-i="${i}" aria-pressed="${i===S.mf}">${f[0]}</button>`).join('');$('myw').hidden=MF[S.mf][1]<2;$('mx').value=S.mx;$('my').value=S.my;mval()};
+$('mt').onclick=e=>{const b=e.target.closest('button');if(b){S.mf=+b.dataset.i;const d=MF[S.mf][5];S.mx=String(d[0]);S.my=String(d[1]??2);mdraw();$('mt').children[S.mf].focus()}};
+$('mx').oninput=e=>{S.mx=dec(e.target.value);mval()};$('my').oninput=e=>{S.my=dec(e.target.value);mval()};mdraw();
+const ro=new ResizeObserver(()=>line());ro.observe($('ml'));
+
+/* string lab: s1 is a real 12-byte buffer */
+const SF=[['strlen','طول النص Length','يعدّ الحروف حتى `\'\\0\'` ولا يحسبه. المسافة تُحسب حرفًا.'],
+['strcpy','نسخ نص Copy','تنسخ `s2` كاملًا إلى `s1` مع `\'\\0\'`. لا يصح `s1 = s2;`. الحروف القديمة بعد `\'\\0\'` تبقى لكنها لا تُطبع.'],
+['strncpy','نسخ أول n حرف','تنسخ n حرفًا كحد أقصى. إذا كان `s2` بطول n أو أكثر فلن تضيف `\'\\0\'`، فقد تظهر بقايا النص القديم. أضفه بنفسك: `s1[n] = \'\\0\';`'],
+['strcat','وصل نصين Concatenate','تضيف `s2` في نهاية `s1`، بدءًا من مكان `\'\\0\'` القديم.'],
+['strncat','وصل أول n حرف','تضيف n حرفًا كحد أقصى، ثم تضع `\'\\0\'` دائمًا.'],
+['strcmp','مقارنة نصين Compare','تُرجع 0 إذا تساوى النصان، وعددًا سالبًا إذا كان `s1` قبل `s2` في الترتيب، وموجبًا إذا كان بعده. الحروف الكبيرة تأتي قبل الصغيرة في ASCII.'],
+['strncmp','مقارنة أول n حرف','مثل `strcmp` لكنها تتوقف بعد n حرفًا. مفيدة لفحص بداية النص.'],
+['strchr','البحث عن حرف','تُرجع مكان أول ظهور للحرف، أو `NULL` إذا لم تجده. نحصل على الـ Index بطرح `s1` من النتيجة.'],
+['strstr','البحث عن نص داخل نص','تُرجع مكان بداية أول ظهور لـ `s2` داخل `s1`، أو `NULL` إذا لم تجده.']];
+const buf=s=>[...s.padEnd(12,'\0')],cs=a=>{const i=a.indexOf('\0');return a.slice(0,i<0?12:i).join('')};
+const mem=(n,a,on,cut)=>`<div class="nm">${n}</div><div class="scroll"><div class="mem">${a.map((c,i)=>`<div class="c ${c==='\0'?'nul':cut!==undefined&&i>cut?'old':''} ${on(i)?'on':''}" style="width:42px"><i>${i}</i><b>${c==='\0'?'\\0':c===' '?'␣':E(c)}</b></div>`).join('')}</div></div>`;
+const q=s=>'"'+s.replace(/[\\"]/g,'\\$&')+'"';
+const sval=()=>{const[f,h,t]=SF[S.sf],a=S.s1,b=S.s2,isC=f==='strchr',hasN=/^strn/.test(f),ch=S.ch,nn=/^\d+$/.test(S.n)?Math.min(11,+S.n):null;
+let m=buf(a),r='',c='',on=()=>false,extra=t,ok=true,cp=f==='strcpy',ct=f==='strcat';const old=[...m];
+const d1=`char s1[12] = ${q(a)};\n`,d2=f==='strlen'||isC?'':`char s2[12] = ${q(b)};\n`;
+if(hasN&&nn===null){ok=false;extra='اكتب قيمة n من 0 إلى 11.'}if(isC&&!ch){ok=false;extra='اكتب حرفًا واحدًا للبحث عنه.'}
+if(f==='strlen'){c='printf("%zu", strlen(s1));';r=a.length;on=i=>i<a.length}
+if(cp){c='strcpy(s1, s2);\nprintf("%s", s1);';[...b,'\0'].forEach((x,i)=>m[i]=x);r=cs(m);on=i=>i<=b.length}
+if(f==='strncpy'){c=`strncpy(s1, s2, ${nn??'?'});\nprintf("%s", s1);`;if(ok){for(let i=0;i<nn;i++)m[i]=b[i]??'\0';r=cs(m);on=i=>i<nn}}
+if(ct||f==='strncat'){const add=ct?b:b.slice(0,nn??0),L=a.length+add.length;c=(ct?'strcat(s1, s2);':`strncat(s1, s2, ${nn??'?'});`)+'\nprintf("%s", s1);';if(ok){if(L>11){r='Buffer overflow';ok='bad';extra=`النتيجة تحتاج إلى ${L+1} خانة (مع \`'\\0'\`) لكن \`s1\` فيها 12 فقط. الدالة لا تمنعك، فتكتب خارج الـ Array والسلوك Undefined behavior. احجز Array أكبر.`}else{[...add,'\0'].forEach((x,i)=>m[a.length+i]=x);r=cs(m);on=i=>i>=a.length&&i<=L}}}
+if(f==='strcmp'||f==='strncmp'){const N=hasN?nn:12,x=buf(a),y=buf(b);c=`int r = ${f}(s1, s2${hasN?', '+(nn??'?'):''});\nif (r == 0)\n    printf("Equal");`;if(ok){let i=0;while(i<N&&x[i]===y[i]&&x[i]!=='\0')i++;const eq=i>=N||x[i]===y[i];r=eq?'0':x[i]<y[i]?'< 0':'> 0';on=eq?()=>false:j=>j===i;if(!eq)extra=`أول اختلاف عند الـ Index ${i}. `+t}}
+if(isC||f==='strstr'){const p=isC?(ch?a.indexOf(ch):-1):a.indexOf(b);const call=isC?`strchr(s1, '${ch?(/['\\]/.test(ch)?'\\'+ch:ch):'?'}')`:'strstr(s1, s2)';c=`if (${call} != NULL)\n    printf("%d", (int)(${call} - s1));`;if(ok){r=p<0?'NULL':'Index '+p;on=i=>p>=0&&i>=p&&i<p+(isC?1:Math.max(1,b.length))}}
+$('sc').innerHTML=src('#include <string.h>\n\n'+d1+d2+c);$('sh').textContent=h;$('sr').textContent=ok?r===''?'""':r:'?';$('sr').style.color=ok==='bad'?'var(--bad)':'';
+const z=m.indexOf('\0');$('sm').innerHTML=mem('s1',m,on,z)+(d2?mem('s2',buf(b),i=>/cmp/.test(f)&&on(i)):'');$('ss').innerHTML=T(extra);save()};
+const sdraw=()=>{$('st').innerHTML=SF.map((f,i)=>`<button data-i="${i}" aria-pressed="${i===S.sf}">${f[0]}</button>`).join('');const f=SF[S.sf][0];$('s2w').hidden=f==='strlen'||f==='strchr';$('snw').hidden=!(/^strn/.test(f)||f==='strchr');$('snl').textContent=f==='strchr'?'char':'n';$('s1').value=S.s1;$('s2').value=S.s2;$('sn').value=f==='strchr'?S.ch:S.n;$('sn').maxLength=f==='strchr'?1:2;sval()};
+$('st').onclick=e=>{const b=e.target.closest('button');if(b){S.sf=+b.dataset.i;const f=SF[S.sf][0];if(f==='strstr'){S.s1='Hello';S.s2='lo'}else if(S.s2==='lo')S.s2='World';sdraw();$('st').children[S.sf].focus()}};
+const asc=e=>{const v=e.target.value.replace(/[^\x20-\x7e]/g,'');if(v!==e.target.value){e.target.value=v;return[v,1]}return[v,0]};const warn=w=>{if(w)$('ss').textContent='اكتب بحروف إنجليزية فقط: الحرف العربي يشغل أكثر من خانة char واحدة.'};
+$('s1').oninput=e=>{const[v,w]=asc(e);S.s1=v;sval();warn(w)};$('s2').oninput=e=>{const[v,w]=asc(e);S.s2=v;sval();warn(w)};
+$('sn').oninput=e=>{if(SF[S.sf][0]==='strchr'){const[v,w]=asc(e);S.ch=v;sval();warn(w)}else{S.n=num(e.target.value);sval()}};sdraw();
+
+$('er').innerHTML=[['int add(int a, int b);\n{\n    return a + b;\n}','int add(int a, int b)\n{\n    return a + b;\n}','الفاصلة المنقوطة تأتي بعد الـ Prototype فقط، وليس في بداية الـ Definition.'],
+['int max(int a, b)','int max(int a, int b)','لكل Parameter نوعه الخاص.'],
+['add(3, 4);\nprintf("%d", sum);','int sum = add(3, 4);\nprintf("%d", sum);','الاستدعاء وحده يضيّع النتيجة. احفظها في متغيّر أو اطبعها مباشرة.'],
+['int half(int x) {\n    x / 2;\n}','int half(int x) {\n    return x / 2;\n}','دالة نوعها `int` دون `return`: استعمال نتيجتها Undefined behavior.'],
+['int y = int add(3, 4);','int y = add(3, 4);','لا نكتب الأنواع عند الاستدعاء، بل القيم فقط.'],
+['if (s1 == s2)','if (strcmp(s1, s2) == 0)','`==` تقارن العناوين وليس الحروف. وتذكّر أن 0 تعني متساويين.'],
+['char s[10];\ns = "Ali";','char s[10];\nstrcpy(s, "Ali");','لا يمكن الإسناد إلى Array بعد تعريفها.'],
+['int y = x ^ 2;','int y = x * x;','`^` ليس للأس. للمربع اضرب العدد في نفسه، ولغيره استخدم `pow`.']].map(x=>`<div><div><small class="w">خطأ</small><pre class="src">${src(x[0])}</pre></div><div><small class="g">صحيح</small><pre class="src">${src(x[1])}</pre></div><p>${T(x[2])}</p></div>`).join('');
+
+const TF=['صح','خطأ'],Y=0,N=1;
+const QS=[
+/* Local, Global, static */
+['المتغيّر Local يمكن استعماله في أي دالة في البرنامج.','',TF,N,'لا يُعرف إلا داخل الدالة التي عُرّف فيها.'],
+['يمكن أن يوجد متغيّر Local بالاسم نفسه في دالتين مختلفتين.','',TF,Y,'كل دالة لها متغيّرها المستقل، حتى لو تشابه الاسم.'],
+['المتغيّر Global يُعرَّف خارج كل الدوال.','',TF,Y,'لذلك تراه كل الدوال التي تأتي بعده.'],
+['متغيّر Global من نوع `int` لم نعطه قيمة ابتدائية يبدأ من 0.','',TF,Y,'الـ Global والـ static يبدآن من 0 تلقائيًا.'],
+['متغيّر Local عادي من نوع `int` لم نعطه قيمة ابتدائية يبدأ دائمًا من 0.','',TF,N,'قيمته غير محددة، فأعطه قيمة قبل استعماله.'],
+['الـ Parameters متغيّرات Local داخل الدالة.','',TF,Y,'تُنشأ عند الاستدعاء وتختفي عند انتهاء الدالة.'],
+['إذا كان في الدالة متغيّر Local له اسم الـ Global نفسه، فالدالة تستعمل الـ Global.','',TF,N,'الـ Local هو المستعمل داخل الدالة، ويحجب الـ Global.'],
+['أي دالة تأتي بعد تعريف المتغيّر Global تستطيع تغيير قيمته.','',TF,Y,'لهذا يصعب معرفة مصدر الخطأ عند كثرة استعماله.'],
+['المتغيّر `static` داخل الدالة يأخذ قيمته الابتدائية من جديد عند كل استدعاء.','',TF,N,'التهيئة تحدث مرة واحدة فقط.'],
+['المتغيّر `static` داخل الدالة يحتفظ بقيمته بعد انتهائها.','',TF,Y,'يجدها الاستدعاء التالي كما تركها السابق.'],
+['المتغيّر `static` المعرَّف داخل دالة يمكن استعماله باسمه في `main`.','',TF,N,'قيمته تبقى، لكن اسمه لا يُعرف إلا داخل دالته.'],
+['ناتج هذا البرنامج هو `1 2 3`.','void visit(void) {\n    static int c = 0;\n    c++;\n    printf("%d ", c);\n}\n\nint main(void) {\n    visit();\n    visit();\n    visit();\n    return 0;\n}',TF,Y,'`static` تحفظ القيمة بين الاستدعاءات.'],
+['ناتج هذا البرنامج هو `11`.','int x = 10;\n\nvoid f(void) {\n    int x = 0;\n    x++;\n}\n\nint main(void) {\n    f();\n    printf("%d", x);\n    return 0;\n}',TF,N,'الدالة غيّرت `x` المحلي، فبقي الـ Global يساوي 10.'],
+/* definitions and facts */
+['الدالة جزء من الكود له اسم ومهمة، ويمكن استدعاؤه أكثر من مرة.','',TF,Y,'نكتب الكود مرة ونستعمله مرات.'],
+['تنفيذ البرنامج يبدأ من أول دالة مكتوبة في الملف.','',TF,N,'يبدأ من `main` أينما كانت.'],
+['الـ Prototype ينتهي بفاصلة منقوطة.','',TF,Y,'مثل `int add(int a, int b);`.'],
+['السطر الأول من الـ Definition ينتهي بفاصلة منقوطة.','',TF,N,'يأتي بعده القوس `{` مباشرة.'],
+['أسماء الـ Parameters في الـ Prototype اختيارية.','',TF,Y,'`int add(int, int);` صحيح، والأنواع هي الضرورية.'],
+['إذا كُتبت الدالة كاملة قبل `main` فلا نحتاج إلى Prototype لاستدعائها من `main`.','',TF,Y,'الـ Compiler عرف شكلها قبل الاستدعاء.'],
+['الـ Argument هو المتغيّر المكتوب في تعريف الدالة.','',TF,N,'هذا هو الـ Parameter. الـ Argument هو القيمة المرسلة عند الاستدعاء.'],
+['ترتيب الـ Arguments عند الاستدعاء لا يهم.','',TF,N,'الأول يذهب إلى الـ Parameter الأول، والثاني إلى الثاني.'],
+['كل دالة يجب أن تُرجع قيمة.','',TF,N,'الدالة من نوع `void` لا تُرجع قيمة.'],
+['يمكن كتابة `return;` دون قيمة داخل دالة `void`.','',TF,Y,'تنهي الدالة قبل الوصول إلى آخرها.'],
+['جملة `return` يمكنها أن تُرجع قيمتين منفصلتين في وقت واحد.','',TF,N,'تُرجع قيمة واحدة فقط.'],
+['بعد تنفيذ `return` تكمل الدالة باقي الأسطر.','',TF,N,'تنتهي الدالة فورًا ونعود إلى مكان الاستدعاء.'],
+['تغيير Parameter من نوع `int` داخل الدالة يغيّر المتغيّر الأصلي في `main`.','',TF,N,'الدالة تغيّر نسختها فقط (Pass by value).'],
+['في لغة C القياسية يمكن تعريف دالة داخل دالة أخرى.','',TF,N,'يمكن استدعاؤها من داخلها، أما التعريف فيكون خارج كل الدوال.'],
+['يمكن لدالة غير `main` أن تستدعي دالة أخرى.','',TF,Y,'مثل `sumSquares` التي تستدعي `square`.'],
+['في `twice(inc(3))` تُنفَّذ `inc` قبل `twice`.','',TF,Y,'نحتاج إلى نتيجة الداخلية لنرسلها إلى الخارجية.'],
+['السطر `hello;` يستدعي الدالة `hello`.','',TF,N,'الأقواس ضرورية: `hello();`.'],
+['الدالة `printf` من الدوال التي يعرّفها المستخدم (User-defined).','',TF,N,'هي دالة جاهزة، نستعملها بعد `#include <stdio.h>`.'],
+['الدالة `sqrt` تُرجع نتيجة من نوع `double`.','',TF,Y,'لذلك نطبعها بـ `%f`.'],
+['الدالة `strlen` تحسب الحرف `\'\\0\'` ضمن طول النص.','',TF,N,'تتوقف عنده ولا تحسبه.'],
+/* questions */
+['ما الـ Return type لدالة تطبع رسالة ولا تُرجع أي قيمة؟','',['int','void','return','null'],1,'`void` تعني عدم وجود قيمة مُرجعة.'],
+['ما ناتج التنفيذ؟','int f(int x) { return x * x + 1; }\n\nint main(void) {\n    printf("%d", f(3));\n}',null,'10','3 × 3 + 1 = 10.'],
+['ماذا نسمي القيمتين 3 و5 في الاستدعاء `add(3, 5)`؟','',['Parameters','Prototypes','Arguments','Headers'],2,'القيم المرسلة هي Arguments، والمتغيّرات التي تستقبلها هي Parameters.'],
+['أي Prototype صحيح لدالة تستلم عددين `double` وتُرجع `double`؟','',['double avg(double a, b);','void avg(double a, double b);','avg(double a, double b)','double avg(double, double);'],3,'أسماء الـ Parameters اختيارية في الـ Prototype، أما الأنواع والفاصلة المنقوطة فضرورية.'],
+['ما ناتج التنفيذ؟','void inc(int x) { x++; }\n\nint main(void) {\n    int n = 4;\n    inc(n);\n    printf("%d", n);\n}',null,'4','الدالة زادت نسختها فقط (Pass by value).'],
+['ما ناتج التنفيذ؟','int next(void) {\n    static int c = 0;\n    c += 2;\n    return c;\n}\n\nint main(void) {\n    next();\n    next();\n    printf("%d", next());\n}',null,'6','`static` تحفظ القيمة: 2 ثم 4 ثم 6.'],
+['ما ناتج التنفيذ؟','printf("%.0f", ceil(4.1) + floor(4.9));',null,'9','`ceil(4.1)` هو 5 و`floor(4.9)` هو 4.'],
+['ما ناتج التنفيذ؟','printf("%.1f", sqrt(49) + fabs(-2.5));',null,'9.5','7 + 2.5 = 9.5.'],
+['ما ناتج التنفيذ؟','printf("%.0f", pow(2, 3) + fmod(10, 4));',null,'10','8 + 2 = 10.'],
+['ما ناتج التنفيذ؟','printf("%zu", strlen("Hello C"));',null,'7','المسافة تُحسب، و`\'\\0\'` لا يُحسب.'],
+['ما ناتج التنفيذ؟','char s[10] = "Hi";\nstrcat(s, "Bob");\nprintf("%zu", strlen(s));',null,'5','أصبح النص HiBob.'],
+['كيف نفحص أن النصين `a` و`b` متساويان؟','',['if (a == b)','if (strcmp(a, b))','if (strcmp(a, b) == 0)','if (strcpy(a, b) == 0)'],2,'`strcmp` تُرجع 0 عند التساوي، لذلك الخيار الثاني يعني أنهما مختلفان.'],
+/* functions calling functions */
+['ما ناتج التنفيذ؟','int inc(int x) { return x + 1; }\nint twice(int x) { return x * 2; }\n\nint main(void) {\n    printf("%d", inc(twice(inc(4))));\n    return 0;\n}',null,'11','4 + 1 = 5، ثم 5 × 2 = 10، ثم 10 + 1 = 11.'],
+['ما ناتج التنفيذ؟','int add(int a, int b) { return a + b; }\n\nint maxOf(int a, int b) {\n    if (a > b)\n        return a;\n    return b;\n}\n\nint main(void) {\n    printf("%d", maxOf(add(2, 3), add(1, 6)));\n    return 0;\n}',null,'7','نقارن 5 مع 7، والأكبر 7.'],
+['ما ناتج التنفيذ؟','int isEven(int n) { return n % 2 == 0; }\n\nint countEven(int from, int to) {\n    int c = 0;\n    for (int i = from; i <= to; i++)\n        if (isEven(i))\n            c++;\n    return c;\n}\n\nint main(void) {\n    printf("%d", countEven(3, 10));\n    return 0;\n}',null,'4','الأعداد الزوجية هي 4 و6 و8 و10.'],
+['ما ناتج التنفيذ؟','int a(int x) { return x + 1; }\nint b(int x) { return a(x) * 2; }\nint c(int x) { return b(x) - a(x); }\n\nint main(void) {\n    printf("%d", c(4));\n    return 0;\n}',null,'5','`b(4)` = 10 و`a(4)` = 5، والفرق 5.'],
+['ما ناتج التنفيذ؟','int total = 0;\n\nvoid addOne(void) { total++; }\n\nvoid addThree(void) {\n    addOne();\n    addOne();\n    addOne();\n}\n\nint main(void) {\n    addThree();\n    addOne();\n    printf("%d", total);\n    return 0;\n}',null,'4','`addThree` تستدعي `addOne` ثلاث مرات، ثم استدعاء واحد من `main`.']];
+const GR=[[0,'صح أم خطأ: Local وGlobal وstatic'],[13,'صح أم خطأ: تعريفات وحقائق'],[33,'أسئلة على الدوال'],[45,'ما الناتج؟ دالة تستدعي دالة']];
+const right=i=>{const a=S.q[i];return a!==undefined&&String(a)===String(QS[i][3])};
+const score=()=>{const n=Object.keys(S.q).length;$('score').textContent=`${QS.filter((_,i)=>right(i)).length} / ${QS.length}`;save()};
+const fb=i=>{if(S.q[i]===undefined)return'';const y=right(i);return`<p class="fb ${y?'y':'n'}">${y?'صحيح. '+T(QS[i][4]):QS[i][2]?'غير صحيح. '+T(QS[i][4]):'غير صحيح، راجع الكود وحاول مرة أخرى.'}</p>`};
+const qh=i=>{const q=QS[i],a=S.q[i];return`<h3><span>${i+1}</span>${T(q[0])}</h3>${q[1]?`<pre class="src">${src(q[1])}</pre>`:''}<div class="op">${q[2]?q[2].map((o,j)=>`<button data-o="${j}" ${q[2]===TF?'style="direction:rtl;font-family:inherit;min-width:84px;text-align:center"':''} class="${a===j?(j===q[3]?'y':'n'):''}" aria-pressed="${a===j}">${E(o)}</button>`).join(''):`<input id="q${i}" aria-label="إجابة السؤال ${i+1}" inputmode="decimal" autocomplete="off" value="${a===undefined?'':E(a)}"><button data-k="1" style="direction:rtl;font-family:inherit">تحقق</button>`}</div><div aria-live="polite">${fb(i)}</div>`};
+const all=()=>{$('qs').innerHTML=GR.map(([a,t],g)=>`<h3 class="gh">${t}</h3><div class="${g<2?'tf':''}">`+QS.slice(a,GR[g+1]?.[0]).map((_,j)=>`<div class="q" data-q="${a+j}">${qh(a+j)}</div>`).join('')+'</div>').join('');score()};all();
+const ans=(b,v)=>{const i=+b.dataset.q;if(v==='')return;S.q[i]=v;b.innerHTML=qh(i);score()};
+$('qs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.closest('.q');if(b.dataset.o!==undefined){ans(q,+b.dataset.o);q.querySelector('[aria-pressed=true]').focus()}else{ans(q,dec(q.querySelector('input').value));q.querySelector('input').focus()}});
+$('qs').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){const q=e.target.closest('.q');ans(q,dec(e.target.value));q.querySelector('input').focus()}});
+$('again').onclick=()=>{S.q={};all()};
+
+
+const EX=[['اكتب دالة isPrime تُرجع 1 إذا كان العدد أوليًا و0 إذا لم يكن.',`#include <stdio.h>
+
+int isPrime(int n) {
+    if (n < 2)
+        return 0;
+    for (int i = 2; i <= n / i; i++)
+        if (n % i == 0)
+            return 0;
+    return 1;
+}
+
+int main(void) {
+    printf("%d %d %d\\n", isPrime(1), isPrime(7), isPrime(9));  // 0 1 0
+    return 0;
+}`],['اكتب دالة distance تحسب المسافة بين نقطتين باستخدام math.h، واطبع منزلتين عشريتين.',`#include <stdio.h>
+#include <math.h>
+
+double distance(double x1, double y1, double x2, double y2) {
+    return sqrt(pow(x2 - x1, 2) + pow(y2 - y1, 2));
+}
+
+int main(void) {
+    printf("%.2f\\n", distance(1, 2, 4, 6));  // 5.00
+    return 0;
+}`],['اكتب دالة reverse تعكس نصًا في مكانه باستخدام strlen.',`#include <stdio.h>
+#include <string.h>
+
+void reverse(char s[]) {
+    int n = (int)strlen(s);
+    for (int i = 0; i < n / 2; i++) {
+        char temp = s[i];
+        s[i] = s[n - 1 - i];
+        s[n - 1 - i] = temp;
+    }
+}
+
+int main(void) {
+    char w[20] = "Tripoli";
+    reverse(w);
+    printf("%s\\n", w);  // ilopirT
+    return 0;
+}`],['اقرأ كلمتين (حتى 20 حرفًا لكل منهما)، واطبع هل هما متساويتان، ثم صلهما بمسافة بينهما.',`#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    char a[21], b[21], full[42];
+    if (scanf("%20s %20s", a, b) != 2)
+        return 1;
+    if (strcmp(a, b) == 0)
+        printf("Equal\\n");
+    else
+        printf("Different\\n");
+    strcpy(full, a);
+    strcat(full, " ");
+    strcat(full, b);
+    printf("%s\\n", full);
+    return 0;
+}`]];
+$('ex').innerHTML=EX.map((x,i)=>`<div class="q"><h3><span>${i+1+QS.length}</span>${E(x[0])}</h3><details><summary>إظهار الحل</summary><pre class="src">${src(x[1])}</pre><button class="cp" data-e="${i}">نسخ الكود</button></details></div>`).join('');
+$('ex').onclick=async e=>{const b=e.target.closest('.cp');if(!b)return;try{await navigator.clipboard.writeText(EX[+b.dataset.e][1]);b.textContent='تم النسخ'}catch(x){b.textContent='تعذّر النسخ، حدّد الكود يدويًا'}setTimeout(()=>b.textContent='نسخ الكود',1800)};
+}</script>
+</body></html>
